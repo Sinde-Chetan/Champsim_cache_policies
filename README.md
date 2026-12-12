@@ -1,6 +1,6 @@
 ## Downloading and Configuring Traces
 
-The ChampSim simulations require four trace files, the same ones used in Weeks 9 and 10:
+The ChampSim simulations require four trace files.
 
 - `603.bwaves_s-891B.champsimtrace.xz`
 - `605.mcf_s-994B.champsimtrace.xz`
@@ -9,15 +9,8 @@ The ChampSim simulations require four trace files, the same ones used in Weeks 9
 
 ### Step 1: Download the Traces
 
-On the university lab machines, the traces are already available at:
+Download all four trace files into a single directory from the following source:
 
-```bash
-/opt/CS231_Traces
-```
-
-If you are using your own machine, download all four trace files into a single directory from either of the following sources:
-
-- [Google Drive – CS231 Traces](https://drive.google.com/drive/folders/1MZnn0J9gbPvjEUzumMlLouagoTv1Ou2Y?usp=sharing)
 - [DPC-3 ChampSim Traces](https://dpc3.compas.cs.stonybrook.edu/champsim-traces/speccpu/)
 
 ### Step 2: Configure the Trace Directory
