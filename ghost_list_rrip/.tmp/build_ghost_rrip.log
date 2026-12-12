@@ -1,0 +1,11 @@
+/home/chetan/SRRIP/ghost_list_rrip/.champsim_ghost_rrip/./config.sh:715: SyntaxWarning: invalid escape sequence '\*'
+  wfp.write('\t find . -name \*.o -delete\n\t find . -name \*.d -delete\n\t $(RM) -r obj\n\n')
+/home/chetan/SRRIP/ghost_list_rrip/.champsim_ghost_rrip/./config.sh:717: SyntaxWarning: invalid escape sequence '\*'
+  wfp.write('\t find {0} -name \*.o -delete\n\t find {0} -name \*.d -delete\n'.format(*v))
+src/ooo_cpu.cc: In member function ‘void O3_CPU::init_instruction(ooo_model_instr)’:
+src/ooo_cpu.cc:112:21: warning: comparison of integer expressions of different signedness: ‘int’ and ‘const std::size_t’ {aka ‘const long unsigned int’} [-Wsign-compare]
+  112 |   for (int i = 0; i < NUM_INSTR_SOURCES; i++) {
+      |                   ~~^~~~~~~~~~~~~~~~~~~
+src/ooo_cpu.cc:262:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘const std::size_t’ {aka ‘const long unsigned int’} [-Wsign-compare]
+  262 |     for (int i = 0; i < NUM_INSTR_SOURCES; i++) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~

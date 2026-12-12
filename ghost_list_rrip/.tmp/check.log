@@ -1,0 +1,24 @@
+---- ghostlist_insertion_rrpv ----
+Building .champsim_srrip/bin/srrip (LLC replacement = srrip)
+Building .champsim_ghost_rrip/bin/ghost_rrip (LLC replacement = ghost_rrip)
+Group 1 (2 marks): part (a), soplex, IPC and LLC MPKI
+  IPC and LLC MPKI: 0.361001 25.9850
+[32mGroup 1 PASS[0m -- 2/2 marks
+
+Group 2 (2 marks): part (a), mcf, IPC and LLC MPKI
+  IPC and LLC MPKI: 0.599799 8.8168
+[32mGroup 2 PASS[0m -- 2/2 marks
+
+Group 3 (4 marks): part (b), soplex, IPC and LLC MPKI
+  IPC and LLC MPKI: 0.374979 24.5882
+[32mGroup 3 PASS[0m -- 4/4 marks
+
+Group 4 (4 marks): part (b), mcf, IPC and LLC MPKI
+  IPC and LLC MPKI: 0.607131 8.5774
+[32mGroup 4 PASS[0m -- 4/4 marks
+
+ghostlist_insertion_rrpv: 12/12 marks
+
+---- task2 ----
+cp: cannot stat 'task2/cache.h': No such file or directory
+make[1]: *** [makefile:208: task2-check] Error 1
