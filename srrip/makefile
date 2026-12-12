@@ -3,17 +3,17 @@
 # make taskN [trace=soplex] [long=1]
 #   copies Champsim/ to .taskN_champsim/, puts your files for that task in it, builds it with
 #   srrip_llc at the LLC and runs it on one trace. Tasks build on each other:
-#     task1: task1/srrip_llc.cc
-#     task2: task1/srrip_llc.cc, task2/sampler.h, task2/cache.cc
-#     task3: task1/srrip_llc.cc, task2/sampler.h, task3/cache.cc
-#     task4: task4/srrip_llc.cc, task2/sampler.h, task3/cache.cc
+#     srrip: srrip/srrip_llc.cc
+#     deadblock_predictor: srrip/srrip_llc.cc, deadblock_predictor/sampler.h, deadblock_predictor/cache.cc
+#     bypass_deadblocks: srrip/srrip_llc.cc, deadblock_predictor/sampler.h, bypass_deadblocks/cache.cc
+#     evict_deadblock_first: evict_deadblock_first/srrip_llc.cc, deadblock_predictor/sampler.h, bypass_deadblocks/cache.cc
 # make task5 COUNTER_BITS=3 THRESHOLD=20 [trace=soplex] [long=1]
-#   your Task 4 code (the task4 files) with other predictor settings
+#   your Task 4 code (the evict_deadblock_first files) with other predictor settings
 # make lru            the given ChampSim with lru at the LLC (baseline)
 # make quickcheck     sanity check: every task, 5M + 10M on the four traces, against taskN/expected_output.txt
 # make longcheck      grading check: every task, 20M + 25M, against taskN/expected_output_long.txt
 # make quickcheck-taskN / longcheck-taskN   the same for one task
-# make diff-task3     your task3/cache.cc against the given Champsim/src/cache.cc
+# make diff-bypass_deadblocks     your bypass_deadblocks/cache.cc against the given Champsim/src/cache.cc
 
 CHAMPSIM  := Champsim
 # Traces: $CS231_TRACE_DIR if set, else /opt/CS231_Traces (lab machines).
@@ -38,16 +38,16 @@ WARMUP := $(QUICK_WARMUP)
 SIM    := $(QUICK_SIM)
 endif
 
-TASKS := task1 task2 task3 task4
+TASKS := srrip deadblock_predictor bypass_deadblocks evict_deadblock_first
 
 # solution_makefile sets this to _solution and builds the *_solution files instead.
 SUFFIX ?=
 
 # The files each task builds with: <srrip_llc.cc> <sampler.h> <cache.cc>
-files_task1 := task1/srrip_llc$(SUFFIX).cc $(CHAMPSIM)/inc/sampler.h $(CHAMPSIM)/src/cache.cc
-files_task2 := task1/srrip_llc$(SUFFIX).cc task2/sampler$(SUFFIX).h task2/cache$(SUFFIX).cc
-files_task3 := task1/srrip_llc$(SUFFIX).cc task2/sampler$(SUFFIX).h task3/cache$(SUFFIX).cc
-files_task4 := task4/srrip_llc$(SUFFIX).cc task2/sampler$(SUFFIX).h task3/cache$(SUFFIX).cc
+files_srrip := srrip/srrip_llc$(SUFFIX).cc $(CHAMPSIM)/inc/sampler.h $(CHAMPSIM)/src/cache.cc
+files_deadblock_predictor := srrip/srrip_llc$(SUFFIX).cc deadblock_predictor/sampler$(SUFFIX).h deadblock_predictor/cache$(SUFFIX).cc
+files_bypass_deadblocks := srrip/srrip_llc$(SUFFIX).cc deadblock_predictor/sampler$(SUFFIX).h bypass_deadblocks/cache$(SUFFIX).cc
+files_evict_deadblock_first := evict_deadblock_first/srrip_llc$(SUFFIX).cc deadblock_predictor/sampler$(SUFFIX).h bypass_deadblocks/cache$(SUFFIX).cc
 
 RED   := "\\033[31m"
 GREEN := "\\033[32m"
@@ -63,10 +63,10 @@ results = awk -v n=$1 '/^CPU 0 cumulative IPC/ {i = $$5} /^LLC LOAD/ {ld = $$NF}
 	END {printf "%s %.4f %s %s\n", i, (ld + r) / (n / 1000), d, p}'
 
 CHECKS := $(foreach k,quickcheck longcheck,$(addprefix $k-,$(TASKS)))
-.PHONY: default $(TASKS) task5 lru quickcheck longcheck clean diff-task3 $(CHECKS)
+.PHONY: default $(TASKS) task5 lru quickcheck longcheck clean diff-bypass_deadblocks $(CHECKS)
 
 default:
-	@printf "Usage: make [task1|task2|task3|task4|task5|lru|quickcheck|longcheck|quickcheck-taskN|longcheck-taskN|diff-task3] [trace=soplex|bwaves|mcf|gcc] [long=1]\n"
+	@printf "Usage: make [srrip|deadblock_predictor|bypass_deadblocks|evict_deadblock_first|task5|lru|quickcheck|longcheck|quickcheck-taskN|longcheck-taskN|diff-bypass_deadblocks] [trace=soplex|bwaves|mcf|gcc] [long=1]\n"
 
 # build <dir> <LLC policy> <srrip_llc.cc> <sampler.h> <cache.cc> [<CPPFLAGS>]: fresh copy of
 # Champsim/ in <dir> with the three files in place, built with <LLC policy> at the LLC
@@ -102,7 +102,7 @@ COUNTER_BITS ?= 2
 THRESHOLD    ?= 8
 
 task5:
-	$(call build,.task5_champsim,srrip_llc,$(word 1,$(files_task4)),$(word 2,$(files_task4)),$(word 3,$(files_task4)),-DDBP_COUNTER_BITS=$(COUNTER_BITS) -DDBP_THRESHOLD=$(THRESHOLD))
+	$(call build,.task5_champsim,srrip_llc,$(word 1,$(files_evict_deadblock_first)),$(word 2,$(files_evict_deadblock_first)),$(word 3,$(files_evict_deadblock_first)),-DDBP_COUNTER_BITS=$(COUNTER_BITS) -DDBP_THRESHOLD=$(THRESHOLD))
 	@printf "COUNTER_BITS=$(COUNTER_BITS) THRESHOLD=$(THRESHOLD)\n"
 	$(call run_one,.task5_champsim/bin/champsim)
 
@@ -110,8 +110,8 @@ lru:
 	$(build_lru)
 	$(call run_one,.lru_champsim/bin/champsim)
 
-diff-task3:
-	@diff -u $(CHAMPSIM)/src/cache.cc task3/cache.cc || true
+diff-bypass_deadblocks:
+	@diff -u $(CHAMPSIM)/src/cache.cc bypass_deadblocks/cache.cc || true
 
 # Each task: build once, run the four traces in parallel, compare with the reference.
 # Tasks run one after another; do not use make -j.
